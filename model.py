@@ -304,3 +304,92 @@ def recall_errors(T, patterns, n_flips, rng, U=0.0):
     # Return the number of incorrect bits for every memory.
     return errors
 
+# Step 7 - basin_curve
+def basin_curve(N, n, distances, n_trials, seed, balanced=False):
+    """
+    Measure the basin of attraction of a Hopfield network.
+
+    For each specified corruption distance, run multiple trials.
+    Each trial generates random memories, corrupts one selected
+    memory, identifies the nearest stored memory, and tests whether
+    asynchronous recall converges exactly to that nearest memory.
+
+    Parameters
+    ----------
+    N : int
+        Number of neurons in the network.
+    n : int
+        Number of random memory patterns to store.
+    distances : iterable
+        Numbers of bits to flip when corrupting a memory.
+    n_trials : int
+        Number of independent trials for each corruption distance.
+    seed : int
+        Seed used to initialize the random number generator.
+    balanced : bool, optional
+        If True, use balanced thresholds. Otherwise, use zero
+        thresholds (default: False).
+
+    Returns
+    -------
+    list of float
+        Fraction of successful recall trials for each corruption
+        distance, in the same order as the input distances.
+    """
+
+    # Initialize one random number generator for the entire experiment.
+    rng = np.random.default_rng(seed)
+
+    # Store the recall success rate for each corruption distance.
+    curve = []
+
+    # Evaluate each specified corruption distance.
+    for d in distances:
+
+        # Count the number of successful recall trials.
+        hits = 0
+
+        # Run the requested number of independent trials.
+        for _ in range(n_trials):
+
+            # Generate random binary memory patterns.
+            patterns = random_memories(n, N, rng)
+
+            # Calculate the connection matrix.
+            T = store_patterns(patterns)
+
+            # Select balanced or zero thresholds.
+            U = balanced_thresholds(T) if balanced else 0.0
+
+            # Randomly select one of the stored memories.
+            s = int(rng.integers(n))
+
+            # Corrupt the selected memory by flipping d bits.
+            start = flip_bits(patterns[s], d, rng)
+
+            # Find the Hamming distance from the corrupted state
+            # to every stored memory.
+            memory_distances = np.sum(
+                patterns != start,
+                axis=1
+            )
+
+            # Select the nearest stored memory.
+            # np.argmin returns the lowest index in case of a tie.
+            target_index = int(np.argmin(memory_distances))
+            target = patterns[target_index]
+
+            # Run asynchronous recall using the selected thresholds.
+            final_state, _ = run_async(T, start, rng, U)
+
+            # Count a hit only if the final state exactly matches
+            # the nearest stored memory.
+            if np.array_equal(final_state, target):
+                hits += 1
+
+        # Calculate the fraction of successful recall trials.
+        curve.append(float(hits / n_trials))
+
+    # Return one recall success rate per corruption distance.
+    return curve
+
