@@ -439,3 +439,53 @@ def field_split(patterns, s):
     # Return both components as integer arrays.
     return signal.astype(int), noise.astype(int)
 
+# Step 9 - bit_error_probability
+import math
+
+
+def bit_error_probability(n, N):
+    """
+    Estimate the probability that a neuron produces an incorrect
+    bit when n random memories are stored in a Hopfield network
+    containing N neurons.
+
+    The noise is approximated by a Gaussian distribution with
+    mean 0 and standard deviation:
+
+        sigma = sqrt((n - 1) * N / 2)
+
+    The signal magnitude is N / 2. A bit error occurs when
+    the noise exceeds the signal in the wrong direction.
+
+    Parameters
+    ----------
+    n : int
+        Number of stored random memory patterns.
+    N : int
+        Number of neurons in the network.
+
+    Returns
+    -------
+    float
+        Estimated probability of a bit error.
+        Returns 0.0 when n <= 1 because there is no noise.
+    """
+
+    # With one or zero memories, there is no interference noise.
+    if n <= 1:
+        return 0.0
+
+    # Calculate the standard deviation of the Gaussian noise.
+    sigma = math.sqrt((n - 1) * N / 2)
+
+    # Calculate the signal magnitude.
+    signal = N / 2
+
+    # Calculate the Gaussian upper-tail probability.
+    # math.erfc provides the complementary error function.
+    probability = 0.5 * math.erfc(
+        signal / (math.sqrt(2) * sigma)
+    )
+
+    return float(probability)
+

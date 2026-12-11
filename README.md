@@ -18,6 +18,7 @@ python scaffold.py
 - [x] **6.** recall_errors
 - [x] **7.** basin_curve
 - [x] **8.** field_split
+- [x] **9.** bit_error_probability
 
 ---
 
