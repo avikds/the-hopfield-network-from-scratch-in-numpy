@@ -14,6 +14,7 @@ python scaffold.py
 - [x] **2.** update_neuron
 - [x] **3.** energy
 - [x] **4.** run_async
+- [x] **5.** balanced_thresholds
 
 ---
 

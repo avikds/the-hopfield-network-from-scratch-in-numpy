@@ -220,3 +220,34 @@ def run_async(T, V, rng, U=0.0, max_sweeps=100):
     # Return the final state and the energy history.
     return V, energies
 
+# Step 5 - balanced_thresholds
+def balanced_thresholds(T):
+    """
+    Calculate balanced thresholds for a 0/1 Hopfield network.
+
+    Each neuron's threshold is set to half the sum of its
+    connection weights, excluding its self-connection.
+    This makes the 0/1 network behave equivalently to a
+    network using bipolar (-1/+1) neuron states.
+
+    Parameters
+    ----------
+    T : np.ndarray
+        Connection-weight matrix of shape (N, N).
+
+    Returns
+    -------
+    np.ndarray
+        Float array of shape (N,) containing the threshold
+        for each neuron.
+    """
+
+    # Calculate the sum of each row, excluding diagonal entries.
+    row_sums = np.sum(T, axis=1) - np.diag(T)
+
+    # Each neuron's threshold is half its total connection weight.
+    U = 0.5 * row_sums
+
+    # Return thresholds as a floating-point NumPy array.
+    return np.asarray(U, dtype=float)
+
