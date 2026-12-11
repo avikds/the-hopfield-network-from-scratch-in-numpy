@@ -489,3 +489,87 @@ def bit_error_probability(n, N):
 
     return float(probability)
 
+# Step 10 - capacity_curve
+def capacity_curve(N, n_list, n_matrices, seed, balanced=False):
+    """
+    Measure the recall capacity of a Hopfield network as the
+    number of stored memories increases.
+
+    For each number of memories, generate multiple independent
+    memory sets, store them in the network, and test recall from
+    the original (uncorrupted) memories.
+
+    Parameters
+    ----------
+    N : int
+        Number of neurons in the network.
+    n_list : iterable
+        List of different numbers of memories to evaluate.
+    n_matrices : int
+        Number of independent memory sets generated for each
+        number of memories.
+    seed : int
+        Seed used to initialize the random number generator.
+    balanced : bool, optional
+        If True, use balanced thresholds. Otherwise, use zero
+        thresholds (default: False).
+
+    Returns
+    -------
+    dict
+        Dictionary containing two lists of floating-point values:
+        - "exact": Fraction of memories recalled with zero errors.
+        - "under5": Fraction of memories recalled with fewer
+          than five incorrect bits.
+    """
+
+    # Initialize one random number generator for the entire experiment.
+    rng = np.random.default_rng(seed)
+
+    # Store recall success rates for each memory count.
+    exact_results = []
+    under5_results = []
+
+    # Evaluate each requested number of stored memories.
+    for n in n_list:
+
+        # Initialize counters for successful recall.
+        exact_count = 0
+        under5_count = 0
+
+        # Generate and test multiple independent memory sets.
+        for _ in range(n_matrices):
+
+            # Generate n random binary memories of N neurons.
+            patterns = random_memories(n, N, rng)
+
+            # Construct the Hopfield connection matrix.
+            T = store_patterns(patterns)
+
+            # Select the appropriate neuron thresholds.
+            U = balanced_thresholds(T) if balanced else 0.0
+
+            # Test recall starting from every original memory.
+            errors = recall_errors(T, patterns, 0, rng, U)
+
+            # Count memories recalled with no incorrect bits.
+            exact_count += int(np.count_nonzero(errors == 0))
+
+            # Count memories recalled with fewer than 5 errors.
+            under5_count += int(np.count_nonzero(errors < 5))
+
+        # Calculate the total number of tested memories.
+        total_memories = n * n_matrices
+
+        # Calculate and store the exact recall fraction.
+        exact_results.append(float(exact_count / total_memories))
+
+        # Calculate and store the under-5-error recall fraction.
+        under5_results.append(float(under5_count / total_memories))
+
+    # Return both capacity measurements.
+    return {
+        "exact": exact_results,
+        "under5": under5_results
+    }
+

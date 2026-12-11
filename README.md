@@ -19,6 +19,7 @@ python scaffold.py
 - [x] **7.** basin_curve
 - [x] **8.** field_split
 - [x] **9.** bit_error_probability
+- [x] **10.** capacity_curve
 
 ---
 
