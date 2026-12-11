@@ -607,3 +607,58 @@ def clip_weights(T):
 
     return clipped
 
+# Step 12 - store_bounded
+def store_bounded(patterns, limit=3):
+    """
+    Store binary memory patterns sequentially using bounded
+    connection weights, clipping each connection after every
+    memory is added.
+
+    This allows newer memories to modify existing connections
+    while preventing their magnitudes from exceeding the
+    specified limit.
+
+    Parameters
+    ----------
+    patterns : np.ndarray
+        Binary memory patterns of shape (n, N), where n is the
+        number of memories and N is the number of neurons.
+        Memories are processed in their given order.
+    limit : int, optional
+        Maximum absolute value allowed for each connection
+        (default: 3).
+
+    Returns
+    -------
+    np.ndarray
+        Integer connection matrix of shape (N, N), with all
+        weights bounded between -limit and +limit and a
+        zero-valued diagonal.
+    """
+
+    # Get the number of neurons.
+    N = patterns.shape[1]
+
+    # Initialize the connection matrix with zeros.
+    T = np.zeros((N, N), dtype=int)
+
+    # Add memories sequentially in their original order.
+    for memory in patterns:
+
+        # Convert binary states (0, 1) into bipolar states (-1, +1).
+        bipolar_memory = 2 * memory - 1
+
+        # Calculate the contribution of the current memory.
+        contribution = np.outer(bipolar_memory, bipolar_memory)
+
+        # Add the current memory's contribution to the weights.
+        T += contribution
+
+        # Clip every connection immediately after adding the memory.
+        T = np.clip(T, -limit, limit).astype(int)
+
+    # Remove all self-connections.
+    np.fill_diagonal(T, 0)
+
+    return T
+

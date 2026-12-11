@@ -21,6 +21,7 @@ python scaffold.py
 - [x] **9.** bit_error_probability
 - [x] **10.** capacity_curve
 - [x] **11.** clip_weights
+- [x] **12.** store_bounded
 
 ---
 
