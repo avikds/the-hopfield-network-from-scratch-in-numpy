@@ -20,6 +20,7 @@ python scaffold.py
 - [x] **8.** field_split
 - [x] **9.** bit_error_probability
 - [x] **10.** capacity_curve
+- [x] **11.** clip_weights
 
 ---
 

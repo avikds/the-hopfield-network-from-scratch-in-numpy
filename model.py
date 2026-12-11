@@ -573,3 +573,37 @@ def capacity_curve(N, n_list, n_matrices, seed, balanced=False):
         "under5": under5_results
     }
 
+# Step 11 - clip_weights
+def clip_weights(T):
+    """
+    Clip the Hopfield connection weights to their algebraic signs.
+
+    Each connection is replaced by:
+        +1 if T[i, j] > 0
+        -1 if T[i, j] < 0
+         0 if T[i, j] == 0
+
+    The diagonal is always set to zero to eliminate
+    self-connections.
+
+    Parameters
+    ----------
+    T : np.ndarray
+        Connection-weight matrix of shape (N, N),
+        containing integers or floating-point values.
+
+    Returns
+    -------
+    np.ndarray
+        Integer matrix of the same shape containing
+        only -1, 0, and +1.
+    """
+
+    # Replace every connection with its algebraic sign.
+    clipped = np.sign(T).astype(int)
+
+    # Ensure that self-connections are always zero.
+    np.fill_diagonal(clipped, 0)
+
+    return clipped
+
