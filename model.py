@@ -393,3 +393,49 @@ def basin_curve(N, n, distances, n_trials, seed, balanced=False):
     # Return one recall success rate per corruption distance.
     return curve
 
+# Step 8 - field_split
+def field_split(patterns, s):
+    """
+    Decompose the input received by each neuron into signal
+    from the selected memory and noise from all other memories.
+
+    Parameters
+    ----------
+    patterns : np.ndarray
+        Binary memory patterns of shape (n, N), where n is the
+        number of memories and N is the number of neurons.
+    s : int
+        Index of the memory being analyzed.
+
+    Returns
+    -------
+    tuple
+        signal : np.ndarray
+            Integer array of shape (N,) containing the contribution
+            from the selected memory.
+        noise : np.ndarray
+            Integer array of shape (N,) containing the contribution
+            from all other stored memories.
+    """
+
+    # Retrieve the selected memory.
+    memory = patterns[s]
+
+    # Convert the selected binary memory into bipolar states.
+    bipolar_memory = 2 * memory - 1
+
+    # Calculate the signal contributed by the selected memory.
+    # Each active neuron contributes 1 to the input magnitude
+    # before being multiplied by the receiving neuron's state.
+    signal = bipolar_memory * (np.sum(memory) - memory)
+
+    # Calculate the total input received by every neuron.
+    T = store_patterns(patterns)
+    total_input = T @ memory
+
+    # Calculate the noise contributed by all other memories.
+    noise = total_input - signal
+
+    # Return both components as integer arrays.
+    return signal.astype(int), noise.astype(int)
+
