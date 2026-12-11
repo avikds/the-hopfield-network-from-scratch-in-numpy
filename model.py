@@ -141,3 +141,82 @@ def energy(T, V, U=0.0):
     # Return the total network energy as a Python float.
     return float(interaction_energy + threshold_energy)
 
+# Step 4 - run_async
+def run_async(T, V, rng, U=0.0, max_sweeps=100):
+    """
+    Evolve a Hopfield network using asynchronous neuron updates
+    until the network reaches a stationary state or max_sweeps
+    is reached.
+
+    During each sweep, every neuron gets one opportunity to
+    update in a randomly determined order.
+
+    Parameters
+    ----------
+    T : np.ndarray
+        Connection-weight matrix of shape (N, N).
+    V : np.ndarray
+        Initial binary state of N neurons.
+    rng : np.random.Generator
+        Random number generator used to generate neuron update orders.
+    U : float or np.ndarray, optional
+        Threshold shared by all neurons or an array of N individual
+        thresholds (default: 0.0).
+    max_sweeps : int, optional
+        Maximum number of complete update sweeps (default: 100).
+
+    Returns
+    -------
+    tuple
+        V_final : np.ndarray
+            Final binary state of the network as an integer array.
+        energies : list of float
+            Network energy at the starting state and after every
+            completed sweep.
+    """
+
+    # Work on a copy so that the original state remains unchanged.
+    V = np.asarray(V, dtype=int).copy()
+
+    # Get the number of neurons.
+    N = len(V)
+
+    # Convert thresholds to a NumPy array for scalar or
+    # per-neuron threshold handling.
+    thresholds = np.asarray(U)
+
+    # Record the energy of the initial network state.
+    energies = [energy(T, V, U)]
+
+    # Perform asynchronous updates for at most max_sweeps.
+    for _ in range(max_sweeps):
+
+        # Track whether any neuron changes its state during this sweep.
+        changed = False
+
+        # Generate a random permutation of neuron indices.
+        for i in rng.permutation(N):
+
+            # Select the threshold corresponding to the current neuron.
+            U_i = thresholds.item() if thresholds.ndim == 0 else thresholds[i]
+
+            # Store the neuron's previous state.
+            old_state = V[i]
+
+            # Update the neuron using its current network state.
+            V[i] = update_neuron(T, V, i, U_i)
+
+            # Check whether the neuron changed its state.
+            if V[i] != old_state:
+                changed = True
+
+        # Record the energy after completing the entire sweep.
+        energies.append(energy(T, V, U))
+
+        # Stop when a complete sweep produces no state changes.
+        if not changed:
+            break
+
+    # Return the final state and the energy history.
+    return V, energies
+
