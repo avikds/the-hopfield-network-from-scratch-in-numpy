@@ -251,3 +251,56 @@ def balanced_thresholds(T):
     # Return thresholds as a floating-point NumPy array.
     return np.asarray(U, dtype=float)
 
+# Step 6 - recall_errors
+def recall_errors(T, patterns, n_flips, rng, U=0.0):
+    """
+    Test the Hopfield network's ability to recall stored memories
+    from corrupted versions of the original patterns.
+
+    Each memory is corrupted by flipping n_flips bits, passed
+    through asynchronous recall, and compared with its original
+    pattern using Hamming distance.
+
+    Parameters
+    ----------
+    T : np.ndarray
+        Connection-weight matrix of shape (N, N).
+    patterns : np.ndarray
+        Stored binary memory patterns of shape (n, N).
+    n_flips : int
+        Number of bits to randomly flip in each memory.
+    rng : np.random.Generator
+        Random number generator used for corruption and recall.
+    U : float or np.ndarray, optional
+        Threshold shared by all neurons or individual neuron
+        thresholds (default: 0.0).
+
+    Returns
+    -------
+    np.ndarray
+        Integer array of shape (n,), containing the number of
+        incorrect bits in each recalled memory.
+    """
+
+    # Get the number of stored memory patterns.
+    n_memories = len(patterns)
+
+    # Initialize an integer array to store recall errors.
+    errors = np.zeros(n_memories, dtype=int)
+
+    # Test each stored memory in its original order.
+    for s in range(n_memories):
+
+        # Corrupt the current memory by flipping n_flips bits.
+        # flip_bits returns the corrupted starting state.
+        start = flip_bits(patterns[s], n_flips, rng)
+
+        # Run asynchronous recall until the network becomes stable.
+        final_state, _ = run_async(T, start, rng, U=U)
+
+        # Calculate the Hamming distance from the original memory.
+        errors[s] = hamming(final_state, patterns[s])
+
+    # Return the number of incorrect bits for every memory.
+    return errors
+

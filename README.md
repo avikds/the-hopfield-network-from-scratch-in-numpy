@@ -15,6 +15,7 @@ python scaffold.py
 - [x] **3.** energy
 - [x] **4.** run_async
 - [x] **5.** balanced_thresholds
+- [x] **6.** recall_errors
 
 ---
 
