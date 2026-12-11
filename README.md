@@ -11,6 +11,7 @@ python scaffold.py
 ## Steps
 
 - [x] **1.** store_patterns
+- [x] **2.** update_neuron
 
 ---
 

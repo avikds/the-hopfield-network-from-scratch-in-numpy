@@ -55,3 +55,46 @@ def store_patterns(patterns):
 
     return weights
 
+# Step 2 - update_neuron
+def update_neuron(T, V, i, U=0.0):
+    """
+    Update the state of a single neuron using Hopfield's
+    asynchronous threshold-based update rule.
+
+    Parameters
+    ----------
+    T : np.ndarray
+        Connection-weight matrix of shape (N, N).
+    V : np.ndarray
+        Current binary state of all N neurons.
+    i : int
+        Index of the neuron to update.
+    U : float, optional
+        Activation threshold of the neuron (default: 0.0).
+
+    Returns
+    -------
+    int
+        New state of neuron i:
+        - 1 if its input exceeds the threshold.
+        - 0 if its input is below the threshold.
+        - Its current state if the input equals the threshold.
+    """
+
+    # Calculate the neuron's input from all other neurons.
+    # Exclude neuron i itself, regardless of T[i, i].
+    h_i = sum(
+        T[i, j] * V[j]
+        for j in range(len(V))
+        if j != i
+    )
+
+    # Apply the threshold-based update rule.
+    if h_i > U:
+        return 1
+    elif h_i < U:
+        return 0
+    else:
+        # Preserve the current state when input equals threshold.
+        return int(V[i])
+
