@@ -98,3 +98,46 @@ def update_neuron(T, V, i, U=0.0):
         # Preserve the current state when input equals threshold.
         return int(V[i])
 
+# Step 3 - energy
+def energy(T, V, U=0.0):
+    """
+    Calculate the Hopfield network's energy for a given network state.
+
+    The energy consists of two terms:
+    1. Interaction energy between different neurons.
+    2. Threshold contribution from active neurons.
+
+    Parameters
+    ----------
+    T : np.ndarray
+        Connection-weight matrix of shape (N, N).
+    V : np.ndarray or list
+        Current binary state of N neurons.
+    U : float or np.ndarray, optional
+        Threshold applied to each neuron. Can be a scalar or
+        an array of N individual thresholds (default: 0.0).
+
+    Returns
+    -------
+    float
+        Total energy of the network.
+    """
+
+    # Convert the neuron states into a NumPy array.
+    V = np.asarray(V)
+
+    # Create a mask to exclude self-connections (i == j).
+    N = len(V)
+    mask = ~np.eye(N, dtype=bool)
+
+    # Calculate the interaction energy, excluding diagonal terms.
+    interaction_energy = -0.5 * np.sum(
+        T * np.outer(V, V) * mask
+    )
+
+    # Calculate the threshold contribution.
+    threshold_energy = np.sum(np.asarray(U) * V)
+
+    # Return the total network energy as a Python float.
+    return float(interaction_energy + threshold_energy)
+
